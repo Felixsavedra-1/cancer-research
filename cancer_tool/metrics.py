@@ -1,12 +1,6 @@
-"""Ranking-quality metrics for the benchmark harness.
+"""Ranking metrics (NumPy only) for scoring residues against binary gold labels.
 
-Pure, network-free, dependency-light (NumPy only) so the benchmark's evaluation
-is itself unit-testable. Everything here scores a ranking of residues against a
-binary gold standard (1 = known driver residue, 0 = other candidate).
-
-AUROC and average precision (AUPRC) are the two headline numbers; AUPRC is the
-honest one for driver discovery because positives are rare, so a high AUROC can
-still hide poor precision. See docs/METHODS.md → Benchmark.
+AUPRC is the headline metric: positives are rare, so AUROC alone can hide poor precision.
 """
 
 from __future__ import annotations
@@ -100,6 +94,6 @@ def recall_at_k(labels, scores, k: int) -> float:
 
 
 def prevalence(labels) -> float:
-    """Positive base rate — the AUPRC a random ranker would achieve."""
+    """Positive base rate: the AUPRC a random ranker would achieve."""
     y = np.asarray(labels, dtype=float)
     return float((y == 1).mean()) if len(y) else float("nan")

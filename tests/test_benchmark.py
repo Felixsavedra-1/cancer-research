@@ -1,18 +1,7 @@
-"""Locks in the committed benchmark result (network-free).
+"""Checks on the committed benchmark/results.json.
 
-Loads benchmark/results.json (produced by scripts/benchmark.py against live APIs)
-and asserts the scientifically meaningful, *honest* properties — not an
-aspirational "composite beats everything." The benchmark showed recurrence alone
-is hard to beat on a recurrence-defined universe, so we do NOT assert the
-composite beats recurrence; we assert what is actually true and worth defending:
-
-  1. the composite gives a large lift over the random baseline,
-  2. its top-ranked residues are almost all real drivers (precision@5),
-  3. fusing genuinely helps versus the pathogenicity / druggability / criticality
-     axes taken alone.
-
-Run `python scripts/benchmark.py` to regenerate results.json when the pipeline
-or gold standard changes.
+Recurrence alone is hard to beat on a recurrence-defined set, so these assert a large
+lift over random, high precision@5, and a gain over each non-recurrence axis.
 """
 
 import json
@@ -26,7 +15,7 @@ RESULTS = Path(__file__).resolve().parent.parent / "benchmark" / "results.json"
 @pytest.fixture(scope="module")
 def results():
     if not RESULTS.exists():
-        pytest.skip("benchmark/results.json not present — run scripts/benchmark.py")
+        pytest.skip("benchmark/results.json not present: run scripts/benchmark.py")
     return json.loads(RESULTS.read_text())
 
 

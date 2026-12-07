@@ -81,8 +81,7 @@ def test_parse_pocket_atoms_handles_empty():
 
 
 def test_fpocket_sourced_pocket_scores_druggability():
-    # Regression guard: an fpocket-style pocket must carry its lining residues so
-    # pocket_proximity returns a non-zero druggability (the 20% scoring axis).
+    # fpocket pockets must carry lining residues, or druggability scores 0.
     residues, _ = pockets._parse_pocket_atoms(_FPOCKET_ATM)
     pocket = {"residues": residues, "druggability": 0.71}
     assert pockets.pocket_proximity(12, [pocket]) == 0.71

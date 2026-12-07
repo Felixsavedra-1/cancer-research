@@ -12,3 +12,4 @@ __pycache__/
 CLAUDE.md
 data/cache/
 benchmark/cache/
+*.egg-info/

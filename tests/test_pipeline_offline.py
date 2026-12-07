@@ -1,15 +1,4 @@
-"""End-to-end pipeline reproducibility, network-free.
-
-Replays real captured KRAS API responses (tests/fixtures/kras/) through the
-*actual* ``pipeline.analyze_gene`` — UniProt parse → AlphaFold structure → ENM
-dynamics → AlphaMissense → LIGSITE pockets → composite scoring — and asserts the
-ranking re-derives the known driver (KRAS → G12) from first principles.
-
-Unlike tests/test_validation.py (which checks the committed data/*.json artifacts
-still contain the expected drivers), this recomputes the ranking, so it catches a
-regression anywhere in the fetch/parse/science path. It uses a fake session, so
-it stays in the network-free suite.
-"""
+"""End-to-end: replay captured KRAS responses through analyze_gene and expect G12 on top."""
 
 import json
 from pathlib import Path

@@ -144,7 +144,7 @@ def test_weights_perturbation_keeps_top_driver():
 
 
 def test_numbering_mismatch_falls_back_to_positional_mean():
-    # AlphaMissense says position 5 is a K, but our sequence/hotspot says R —
+    # AlphaMissense says position 5 is a K, but our sequence/hotspot says R,
     # a numbering mismatch. The exact-variant score must be ignored in favour of
     # the positional mean, and the row flagged.
     patho = _pathogenicity()

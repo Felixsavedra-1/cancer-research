@@ -195,7 +195,7 @@ with st.sidebar:
         options=["plddt", "flexibility", "priority"],
         format_func={
             "plddt": "AlphaFold confidence (pLDDT)",
-            "flexibility": "Dynamics — flexibility (NMA)",
+            "flexibility": "Dynamics: flexibility (NMA)",
             "priority": "Target Priority Score",
         }.get,
         help=(
@@ -315,7 +315,7 @@ with info_col:
             f"- **Hinge / domain pivots:** {hinge_txt}"
         )
         st.caption(
-            f"Elastic Network Model normal-mode analysis ({dyn['n_modes']} modes) — "
+            f"Elastic Network Model normal-mode analysis ({dyn['n_modes']} modes): "
             "intrinsic motion inferred from one AlphaFold structure, no simulation."
         )
     else:
@@ -346,7 +346,7 @@ with info_col:
         st.caption("Target context from [Open Targets](https://platform.opentargets.org).")
 
 st.divider()
-st.subheader("🎯 Target Priority — ranked druggable cancer-driver residues")
+st.subheader("🎯 Target Priority: ranked druggable cancer-driver residues")
 if priority_rows:
     df = pd.DataFrame(priority_rows)[
         ["residue", "score", "recurrence", "pathogenicity", "druggability",

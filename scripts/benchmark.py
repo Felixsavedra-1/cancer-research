@@ -1,20 +1,9 @@
 #!/usr/bin/env python3
 """Quantitative benchmark of the Target Priority Score.
 
-Runs the live pipeline over the gold-standard gene panel, then evaluates whether
-the composite score separates known driver residues from residues that are
-merely recurrent. The evaluation universe for each gene is its RECURRENT HOTSPOT
-residues only — the hard task — so a high score cannot be won just by preferring
-mutated positions over the rest of the sequence.
-
-Outputs (committed):
-    benchmark/results.json   metrics + ablation + per-gene table + provenance
-    benchmark/REPORT.md      human-readable rendering
-
-Like scripts/precompute.py this hits live APIs (UniProt/AlphaFold/AlphaMissense/
-cancerhotspots), so it is NOT part of the network-free test suite. Per-gene
-payloads are cached under benchmark/cache/ so re-runs (e.g. tweaking metrics) are
-instant. Use --refresh to recompute from the network.
+Scores each gene's recurrent hotspot residues and measures how well the composite
+separates known drivers from recurrent passengers. Writes benchmark/results.json and
+benchmark/REPORT.md. Hits live APIs; payloads are cached under benchmark/cache/.
 
     python scripts/benchmark.py                # full panel, using cache
     python scripts/benchmark.py --refresh      # ignore cache, hit the network
@@ -197,7 +186,7 @@ def _median(xs: list[float]) -> float:
 
 def _logistic_regression(rows: list[dict]) -> dict | None:
     """Fit weights from the data (5-fold CV) and compare AUPRC to the expert
-    weights. Optional — skipped cleanly if scikit-learn isn't installed."""
+    weights. Optional: skipped cleanly if scikit-learn isn't installed."""
     try:
         import numpy as np
         from sklearn.linear_model import LogisticRegression
@@ -227,14 +216,14 @@ def _logistic_regression(rows: list[dict]) -> dict | None:
 
 
 def _fmt(x) -> str:
-    return "—" if x is None else f"{x:.3f}" if isinstance(x, float) else str(x)
+    return "n/a" if x is None else f"{x:.3f}" if isinstance(x, float) else str(x)
 
 
 def write_report(results: dict) -> None:
     ev = results["evaluation"]
     ab = ev["ablation"]
     lines: list[str] = []
-    lines.append("# Benchmark — Target Priority Score\n")
+    lines.append("# Benchmark: Target Priority Score\n")
     lines.append(
         f"Generated {results['generated']} · tool v{results['tool_version']} · "
         f"{results['n_genes_evaluated']}/{results['n_genes_panel']} panel genes evaluated.\n"
@@ -249,10 +238,10 @@ def write_report(results: dict) -> None:
         f"- Residues evaluated: **{ev['n_residues']}** across "
         f"**{results['n_genes_evaluated']}** genes\n"
         f"- Gold positives among them: **{ev['n_positives']}** "
-        f"(prevalence **{_fmt(ev['prevalence'])}** — the AUPRC a random ranker would get)\n"
+        f"(prevalence **{_fmt(ev['prevalence'])}**: the AUPRC a random ranker would get)\n"
     )
 
-    lines.append("\n## Headline — does fusing the axes beat any single axis?\n")
+    lines.append("\n## Headline: does fusing the axes beat any single axis?\n")
     lines.append("| Ranking | AUROC | AUPRC | P@5 | P@10 | R@10 |")
     lines.append("|---|---|---|---|---|---|")
     order = ["composite"] + [f"{a}_only" for a in AXES] + [f"drop_{a}" for a in AXES]
@@ -280,19 +269,19 @@ def write_report(results: dict) -> None:
     lines.append("\n### Interpretation\n")
     lines.append(
         f"- Composite AUPRC **{_fmt(comp_auprc)}** vs a random baseline of "
-        f"**{_fmt(ev['prevalence'])}** — a {comp_auprc / ev['prevalence']:.1f}× lift, and "
+        f"**{_fmt(ev['prevalence'])}**: a {comp_auprc / ev['prevalence']:.1f}× lift, and "
         f"**precision@5 = {_fmt(ab['composite']['precision@5'])}** (the top of the ranking, "
         "which is what users act on, is essentially all true drivers).\n"
     )
     if single[best_axis] is not None and single[best_axis] > (comp_auprc or 0):
         lines.append(
-            f"- **Honest caveat:** on this panel, *{best_axis} alone* scores higher on AUPRC "
+            f"- **Caveat:** on this panel, *{best_axis} alone* scores higher on AUPRC "
             f"(**{_fmt(single[best_axis])}**) than the composite. This benchmark's "
             "universe is *already-recurrent* hotspots, and the OncoKB/COSMIC positives were "
             "themselves partly identified by recurrence, so recurrence has a built-in edge here "
             "that would not transfer to residues where recurrence is silent. The composite's "
             "value is top-ranked precision, cross-axis explainability, and the pathogenicity / "
-            "druggability / structure signals recurrence cannot provide — not a higher tail AUPRC "
+            "druggability / structure signals recurrence cannot provide, rather than a higher tail AUPRC "
             "on a recurrence-defined set.\n"
         )
     else:
@@ -301,7 +290,7 @@ def write_report(results: dict) -> None:
         )
 
     sep = ev["separation"]
-    lines.append("\n## Negative control — passengers score lower than drivers\n")
+    lines.append("\n## Negative control: passengers score lower than drivers\n")
     lines.append(
         f"- Driver (positive) mean score: **{_fmt(sep['positive_mean_score'])}** "
         f"(median {_fmt(sep['positive_median_score'])})\n"
@@ -330,9 +319,9 @@ def write_report(results: dict) -> None:
     lines.append("|---|---|---|---|---|")
     for g in results["per_gene"]:
         if g["status"] != "ok":
-            lines.append(f"| {g['gene']} | — | — | — | _{g['status']}_ |")
+            lines.append(f"| {g['gene']} | n/a | n/a | n/a | _{g['status']}_ |")
             continue
-        missed = ", ".join(g["missed_positives"]) if g["missed_positives"] else "—"
+        missed = ", ".join(g["missed_positives"]) if g["missed_positives"] else "n/a"
         lines.append(
             f"| {g['gene']} | {g['n_hotspots']} | {g['n_positives']} | "
             f"{_fmt(g['auprc'])} | {missed} |"
@@ -362,7 +351,7 @@ def main(argv: list[str]) -> int:
     rows, per_gene = collect(panel, session, refresh)
     ok_genes = [g for g in per_gene if g["status"] == "ok"]
     if not rows:
-        print("No residues collected — aborting.")
+        print("No residues collected: aborting.")
         return 1
 
     evaluation = evaluate(rows)

@@ -38,7 +38,7 @@ def validate_mutation(mutation: dict, sequence: str) -> tuple[bool, str]:
     if actual != mutation["wt"]:
         return (
             False,
-            f"Sequence has {actual} at position {pos}, not {mutation['wt']} — "
+            f"Sequence has {actual} at position {pos}, not {mutation['wt']}: "
             "check the residue letter or numbering.",
         )
     return True, "ok"

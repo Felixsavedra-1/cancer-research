@@ -69,7 +69,7 @@ def test_computes_caches_then_reuses(client, tmp_path, monkeypatch):
     assert first.status_code == 200
     assert first.json()["gene"] == "PIK3CA"
     assert (tmp_path / "cache" / "PIK3CA.json").exists()
-    # Second call is served from cache — pipeline runs only once.
+    # Second call is served from cache; the pipeline runs only once.
     client.get("/analyze/PIK3CA")
     assert calls["n"] == 1
 

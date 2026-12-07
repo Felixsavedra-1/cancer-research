@@ -1,35 +1,42 @@
 #!/usr/bin/env bash
-# Trim + encode the record_demo.cjs recording into docs/demo.gif. Needs ffmpeg + gifski.
-# Usage: scripts/make_demo_gif.sh [INPUT_WEBM] [OUTPUT_GIF]   (defaults: newest webm -> docs/demo.gif)
+# Encode the record_demo.cjs screencast frames into docs/demo.gif. Needs ffmpeg + gifski.
+# Usage: scripts/make_demo_gif.sh [FRAMES_DIR] [OUTPUT_GIF]   (defaults: /tmp/demo_rec -> docs/demo.gif)
+# Env: FPS (default 12), QUALITY (gifski, default 80).
 set -euo pipefail
 
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
-IN="${1:-$(ls -t /tmp/demo_rec/*.webm 2>/dev/null | head -1)}"
+IN="${1:-/tmp/demo_rec}"
 OUT="${2:-$REPO/docs/demo.gif}"
+FPS="${FPS:-12}"
+GW=1120
+GH=630
 
-# record_demo.cjs writes the exact top->bottom scroll window to markers.env beside the webm;
-# source it so the GIF starts at the page top with no manual -ss/-t guessing (SS/DUR env still win).
-MARKERS="$(dirname "${IN:-/tmp/demo_rec/x}")/markers.env"
-[ -f "$MARKERS" ] && . "$MARKERS"
-SS="${SS:-${GIF_SS:-2.4}}"
-DUR="${DUR:-${GIF_DUR:-5.2}}"
-FPS=16
-# Crop at y=0 (not centered): the topbar is position:sticky, so the helix header must stay in frame.
-VF="crop=1280:536:0:0,scale=1200:502:flags=lanczos"
-
-if [ -z "${IN:-}" ] || [ ! -f "$IN" ]; then
-  echo "No input webm found. Record first (scripts/record_demo.cjs) or pass a path." >&2
+if [ ! -f "$IN/frames.json" ]; then
+  echo "No frames.json in $IN. Record first (scripts/record_demo.cjs) or pass the folder." >&2
   exit 1
 fi
 
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
-echo "Input : $IN"
-echo "Output: $OUT"
-ffmpeg -loglevel error -ss "$SS" -t "$DUR" -i "$IN" -vf "$VF,fps=$FPS" "$TMP/f_%04d.png"
-gifski --fps "$FPS" --width 1200 --height 502 --quality 84 -o "$OUT" "$TMP"/f_*.png
+# Resample change-only frames to a fixed FPS.
+python3 - "$IN" "$TMP" "$FPS" <<'PY'
+import json, os, sys
+src, dst, fps = sys.argv[1], sys.argv[2], float(sys.argv[3])
+meta = json.load(open(os.path.join(src, "frames.json")))
+frames = sorted(meta["frames"], key=lambda f: f["t"])
+n = int((meta["end"] - meta["start"]) * fps)
+j = 0
+for i in range(n):
+    t = meta["start"] + i / fps
+    while j + 1 < len(frames) and frames[j + 1]["t"] <= t:
+        j += 1
+    os.symlink(os.path.join(src, "frames", frames[j]["file"]), os.path.join(dst, f"in_{i:05d}.jpg"))
+print(f"{n} output frames from {len(frames)} captured")
+PY
 
-echo "Done."
-ffprobe -v error -select_streams v:0 -show_entries stream=width,height,nb_frames -of default=noprint_wrappers=1 "$OUT"
+ffmpeg -loglevel error -i "$TMP/in_%05d.jpg" -vf "scale=$GW:$GH:flags=lanczos" "$TMP/f_%05d.png"
+gifski --fps "$FPS" --width "$GW" --height "$GH" --quality "${QUALITY:-80}" -o "$OUT" "$TMP"/f_*.png
+
+echo "Done: $OUT"
 du -h "$OUT"

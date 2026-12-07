@@ -1,7 +1,7 @@
 """3D structure rendering via py3Dmol.
 
-Colours the cartoon by one of three modes — pLDDT confidence, ENM/NMA
-flexibility, or the Target Priority Score — and overlays pocket surfaces and
+Colours the cartoon by one of three modes (pLDDT confidence, ENM/NMA
+flexibility, or the Target Priority Score) and overlays pocket surfaces and
 highlighted mutation residues. Pure view construction; returns embeddable HTML.
 """
 

@@ -1,9 +1,7 @@
-"""Live analysis API for the Cancer Protein Explorer.
+"""Live analysis API for Vela.
 
-Runs the ``cancer_tool`` pipeline for any human gene and returns the same schema
-as the committed ``data/{GENE}.json`` files, so the static HTML can fall back to
-it for genes that aren't precomputed. Committed genes are served from disk;
-everything else is computed once and disk-cached under ``data/cache/``.
+Returns the ``data/{GENE}.json`` schema for any human gene: committed genes from disk,
+others computed once and cached under ``data/cache/``.
 
     uvicorn api.main:app --reload --port 8100
 """

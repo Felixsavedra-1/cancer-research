@@ -10,13 +10,13 @@ Credibility and reproducibility hardening.
   per-residue `plddt` array.
 - **Automated biology validation.** `tests/test_validation.py` asserts the committed
   rankings rediscover known drivers (TP53 R273/R248/R175, KRAS G12, BRAF V600,
-  EGFR L858/T790, …) and validates the data schema — the headline claim is now in CI.
+  EGFR L858/T790, …) and validates the data schema, so the headline claim is now in CI.
 - **Weight-sensitivity test.** Confirms a genuine driver tops the ranking under ±25%
   perturbation of each scoring axis.
 - **Data provenance.** Each `data/{GENE}.json` records a `provenance` block
   (tool version, resolved AlphaFold model version, fetch date, sources).
 - **Pinned dependencies** for reproducible dynamics output.
-- **Honest limitations** surfaced in the dashboard and README; added `CITATION.cff`.
+- **Limitations** surfaced in the dashboard and README; added `CITATION.cff`.
 
 ## 0.2.0
 

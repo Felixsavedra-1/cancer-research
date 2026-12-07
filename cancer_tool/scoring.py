@@ -1,23 +1,17 @@
-"""Target Priority Score — the composite target-discovery ranking.
+"""Target Priority Score.
 
-Pure, network-free fusion of three axes into one explainable score:
+    score = 100 · (0.353·recurrence + 0.412·pathogenicity + 0.235·druggability)
 
-    0.353·recurrence + 0.412·pathogenicity + 0.235·druggability
-
-Weights are expert-set heuristics, not trained. recurrence is normalised per
-protein, so scores rank residues within a protein but do not compare across
-proteins. Structural criticality (ENM/NMA) is still computed and reported per
-residue for context, but it is NOT a weighted term — on the benchmark it carried
-no ranking signal and slightly hurt precision, so dynamics stays a visualisation
-layer, not a ranking axis. See docs/METHODS.md and benchmark/REPORT.md.
+Weights are expert-set, not trained. Recurrence is normalised per protein, so scores
+rank residues within one protein only. Structural criticality is reported but not
+weighted: it carried no signal on the benchmark (see docs/METHODS.md).
 """
 
 from __future__ import annotations
 
 from . import dynamics as dyn, pathogenicity as patho, pockets as pock
 
-# Mirrored in cancer-explorer.html's glossary text (the GLOSS "Target Priority
-# Score" entry near its scoring comment) — update both.
+# Also quoted in cancer-explorer.html's glossary; keep in sync.
 DEFAULT_WEIGHTS = {
     "recurrence": 0.3529,
     "pathogenicity": 0.4118,
@@ -26,8 +20,6 @@ DEFAULT_WEIGHTS = {
 
 HINGE_WINDOW = 2
 
-# The [0,100] scale in ``score_residues`` only holds if the weights sum to 1, so
-# custom weights are validated rather than silently rescaling every score.
 _REQUIRED_AXES = frozenset(DEFAULT_WEIGHTS)
 
 
@@ -92,13 +84,10 @@ def score_residues(
     sequence: str = "",
     weights: dict | None = None,
 ) -> list[dict]:
-    """Rank hotspot residues by the composite Target Priority Score.
+    """Rank hotspot residues by Target Priority Score, highest first.
 
-    Fuses recurrence, AlphaMissense pathogenicity, pocket druggability, and
-    ENM/NMA criticality (see module docstring for the formula and weights). Every
-    optional signal degrades gracefully to 0 when absent. Returns rows sorted by
-    descending score, each carrying its sub-scores, a ``numbering_ok`` flag, and a
-    plain-English ``rationale``.
+    Missing signals score 0. Each row carries its sub-scores, a ``numbering_ok``
+    flag and a plain-English ``rationale``.
     """
     weights = _validate_weights(weights or DEFAULT_WEIGHTS)
     pathogenicity = pathogenicity or {}
@@ -106,10 +95,7 @@ def score_residues(
 
     rigidity = dyn.rigidity_by_position(dynamics) if dynamics else {}
     hinges = set(dynamics.get("hinges", [])) if dynamics else set()
-    # Only treat the B-factor column as pLDDT confidence when dynamics confirms it
-    # is (AlphaFold model). For an experimental structure the values are B-factors,
-    # so we drop them and _confidence falls back to a neutral 1.0. Older precomputed
-    # data lacks the flag and is AlphaFold-derived, so default to True.
+    # Experimental B-factors are not confidence; data without the flag is AlphaFold.
     plddt = (
         dyn.plddt_by_position(dynamics)
         if dynamics and dynamics.get("plddt_is_confidence", True)
@@ -126,9 +112,8 @@ def score_residues(
 
         wt = sequence[position - 1] if 0 < position <= len(sequence) else ""
 
-        # cancerhotspots positions may use a different transcript than
-        # AlphaMissense's canonical UniProt numbering; if the wild-type residues
-        # disagree, flag the row and fall back to the positional mean.
+        # cancerhotspots may use another transcript's numbering; on a wild-type
+        # mismatch, flag the row and use the positional mean.
         am_wt = patho.wt_at_position(pathogenicity, position)
         numbering_ok = (not wt) or (am_wt is None) or (am_wt == wt)
 

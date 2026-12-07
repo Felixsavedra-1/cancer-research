@@ -31,7 +31,7 @@ from cancer_tool import (
 DEFAULT_TOP_N = 30
 SOURCES = ["UniProt", "AlphaFold DB", "AlphaMissense", "cancerhotspots.org", "Open Targets"]
 
-# Packages that determine the numerical output — pinned in provenance so a
+# Packages that determine the numerical output, pinned in provenance so a
 # ranking can be traced to the exact scientific stack that produced it.
 _PROVENANCE_PACKAGES = ("prody", "numpy", "scipy")
 

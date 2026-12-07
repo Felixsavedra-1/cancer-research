@@ -1,4 +1,4 @@
-# Exact-pinned reproducibility lock — the scientific stack that produced the
+# Exact-pinned reproducibility lock: the scientific stack that produced the
 # committed data/*.json and benchmark/results.json. requirements.txt keeps
 # human-readable compatible ranges; this file is the reproducible truth.
 #

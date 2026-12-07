@@ -34,6 +34,6 @@ references:
     title: "UniProt: the Universal Protein Knowledgebase"
     notes: "UniProt Consortium"
   - type: database
-    title: "cancerhotspots.org — recurrent cancer mutation hotspots"
+    title: "cancerhotspots.org: recurrent cancer mutation hotspots"
   - type: database
-    title: "Open Targets Platform — target tractability and disease associations"
+    title: "Open Targets Platform: target tractability and disease associations"

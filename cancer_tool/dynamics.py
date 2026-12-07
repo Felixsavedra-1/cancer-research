@@ -1,9 +1,7 @@
 """Folding dynamics via elastic-network normal-mode analysis (ProDy).
 
-Recovers the low-frequency collective motions an all-atom MD run would sample —
-per-residue flexibility and hinge sites (GNM), plus the slowest collective mode
-(ANM) — in milliseconds on a CPU from a single structure. See docs/METHODS.md
-for parameters and references.
+Per-residue flexibility and hinges (GNM) and the slowest collective mode (ANM),
+from a single structure. Parameters: docs/METHODS.md.
 """
 
 from __future__ import annotations
@@ -23,8 +21,7 @@ except Exception:
 
 DEFAULT_MODES = 10
 
-# Standard elastic-network cutoffs and a uniform spring constant, kept explicit
-# for reproducibility rather than left to ProDy's defaults.
+# Explicit rather than ProDy defaults, for reproducibility.
 DEFAULT_GNM_CUTOFF = 10.0
 DEFAULT_ANM_CUTOFF = 15.0
 DEFAULT_GAMMA = 1.0
@@ -88,15 +85,11 @@ def compute_dynamics(
     gamma: float = DEFAULT_GAMMA,
     hinge_modes: int = DEFAULT_HINGE_MODES,
 ) -> dict:
-    """Compute folding dynamics from a single structure via elastic-network NMA.
+    """Elastic-network NMA of one structure.
 
-    Returns per-residue flexibility/rigidity, hinge sites, the slowest ANM mode's
-    collectivity, and pLDDT (read from the Cα B-factor column). ``plddt_is_confidence``
-    flags whether that column is really AlphaFold pLDDT (all values in [0, 100]) vs
-    experimental B-factors, so scoring can avoid misreading crystallographic B-factors
-    as confidence. Cutoffs and gamma are echoed into ``params`` for provenance.
-    flexibility/rigidity are min-max normalised per protein — comparable within a
-    structure, not across.
+    Returns per-residue flexibility/rigidity (min-max normalised per protein), hinges,
+    the slowest ANM mode's collectivity and the B-factor column as pLDDT.
+    ``plddt_is_confidence`` is False when that column holds experimental B-factors.
     """
     calphas = _parse_calphas(pdb_text)
     n_atoms = calphas.numAtoms()
@@ -113,8 +106,7 @@ def compute_dynamics(
     sqflucts = np.asarray(calcSqFlucts(gnm), dtype=float)
     flexibility = _normalize(sqflucts)
 
-    # Pool hinges over the slowest few modes, not just the slowest, which alone
-    # misses secondary pivots.
+    # Pool the slowest few modes; the slowest alone misses secondary pivots.
     n_hinge = max(1, min(hinge_modes, gnm.numModes()))
     hinge_set: set[int] = set()
     for m in range(n_hinge):

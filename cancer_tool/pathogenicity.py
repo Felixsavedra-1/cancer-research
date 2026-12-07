@@ -70,7 +70,7 @@ def parse_alphamissense_csv(text: str) -> dict:
 
 def wt_at_position(pathogenicity: dict, position: int) -> str | None:
     """The wild-type residue AlphaMissense assumes at ``position`` (canonical
-    UniProt), or ``None`` if unscored — for cross-checking external numbering."""
+    UniProt), or ``None`` if unscored, for cross-checking external numbering."""
     rec = pathogenicity.get("by_position", {}).get(position)
     return rec.get("wt") if rec else None
 
@@ -109,11 +109,10 @@ def variant_score(pathogenicity: dict, label: str) -> dict | None:
 
 
 def position_pathogenicity(pathogenicity: dict, position: int) -> float:
-    """Positional pathogenicity used when the exact observed substitution is
-    unavailable (numbering mismatch / no variant). Returns the MEAN AlphaMissense
-    score across the position's substitutions — the positional MAX saturates near
-    1.0 for most functional residues and lost benchmark discrimination, so mean
-    stays. See benchmark/REPORT.md.
+    """Mean AlphaMissense score across a position's substitutions.
+
+    Used when the observed substitution is unavailable. The max saturates near 1.0
+    and benchmarked worse.
     """
     rec = pathogenicity.get("by_position", {}).get(position)
     return float(rec["mean"]) if rec else 0.0

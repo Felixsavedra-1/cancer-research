@@ -1,4 +1,4 @@
-# Live-analysis API for the Cancer Protein Explorer.
+# Live-analysis API for Vela.
 # Build:  docker build -t cancer-explorer-api .
 # Run:    docker run -p 8100:8100 cancer-explorer-api
 FROM python:3.11-slim
