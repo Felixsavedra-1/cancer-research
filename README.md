@@ -6,7 +6,7 @@
 
 > **Vela** is a research and education tool from Vedra Research. It uses Google DeepMind's
 > **AlphaFold** structures to show where cancer strikes a protein, and ranks the mutated spots
-> a drug could plausibly target, with every score explained in plain English. It runs on a laptop.
+> a drug could plausibly target, with every score explained in plain English.
 
 <p align="center">
   <img src="https://github.com/Felixsavedra-1/Cancer-Research-tool/actions/workflows/ci.yml/badge.svg" alt="Tests">
@@ -20,8 +20,6 @@ Type a gene, say `TP53`, `KRAS` or `BRAF`. Vela fetches its real AlphaFold struc
 spots mutated again and again in patients' tumours, scores how damaging each change is likely to
 be, finds pockets a drug could bind, and ranks it all into a short, explainable list of
 candidate targets. No GPU, no install.
-
-*Vela is Spanish for candle, and the name of a southern constellation.*
 
 ## Quickstart
 
